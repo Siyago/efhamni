@@ -22,4 +22,3 @@ input,select{border:1px solid #dce6e1;background:#f9fbfa;color:#182b2b;border-ra
 .room-code,.timer,.countdown,.results li strong{color:#318f7d}.small,.timer{background:#eaf5f1;color:#287d6d}.players li,.results li{background:#f2f7f4;border:1px solid #e8efeb}.field label{color:#526662}.loader{border-color:#e2eee8;border-top-color:#318f7d}footer{color:#91a09a}
 @media(max-width:380px){.home-panel{padding-top:14px}.connection-art{height:154px}.connection-art svg{height:160px}}
 
-.result-reaction{display:block;width:min(100%,220px);height:auto;aspect-ratio:1;object-fit:cover;margin:14px auto 20px;border-radius:16px;box-shadow:0 8px 24px #244b3d18}
