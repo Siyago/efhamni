@@ -42,6 +42,9 @@ export class GameRoom {
   if(m.type==="ready"&&r.phase==="playing"&&!p.ready){
    const word=String(m.word||"").trim().slice(0,30);if(!word){this.send(ws,{type:"error",message:"اكتب كلمة أولاً"});return}
    p.word=word;p.ready=true;
+   const readyPlayers=r.players.filter(x=>x.ready&&this.normalize(x.word));
+   const matchedNow=readyPlayers.some((x,i)=>readyPlayers.slice(i+1).some(y=>this.normalize(x.word)===this.normalize(y.word)));
+   if(matchedNow){this.clearTimer();await this.reveal();return}
    if(r.players.every(x=>x.ready)){this.clearTimer();r.phase="countdown";r.revealAt=Date.now()+3000;this.broadcast();this.setTimer(3000,()=>this.reveal())}
   }
   if(m.type==="next"&&id===r.hostId&&r.phase==="results"){
