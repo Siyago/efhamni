@@ -10,9 +10,18 @@
 <body>
   <main class="app">
     <header class="brand"><div class="brand-mark">!</div><div><h1>افهمني!!!</h1><p>كلمة واحدة… وتفكير واحد؟</p></div></header>
-    <section id="home" class="panel">
-      <h2>خلّوا أفكاركم تتطابق!</h2>
-      <p class="muted">أنشئ غرفة وشارك الرمز مع أصحابك، وكل واحد يلعب من جواله.</p>
+    <section id="home" class="panel home-panel">
+      <div class="connection-art" aria-hidden="true">
+        <svg viewBox="0 0 340 176">
+          <defs><linearGradient id="deviceGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#79d8c3"/><stop offset="1" stop-color="#4aa997"/></linearGradient></defs>
+          <path class="link-line" d="M103 83 C132 43 208 43 237 83"/>
+          <circle class="link-node" cx="170" cy="51" r="5"/><circle class="link-node small-node" cx="150" cy="59" r="3"/><circle class="link-node small-node" cx="190" cy="59" r="3"/>
+          <g class="person person-left"><circle cx="65" cy="48" r="17"/><path d="M34 117c2-27 13-40 31-40s29 13 31 40z"/><rect x="83" y="78" width="36" height="57" rx="8" class="device"/><rect x="87" y="84" width="28" height="43" rx="4" class="screen"/><path d="M96 105l5 5 9-11" class="device-check"/></g>
+          <g class="person person-right"><circle cx="275" cy="48" r="17"/><path d="M244 117c2-27 13-40 31-40s29 13 31 40z"/><rect x="221" y="78" width="36" height="57" rx="8" class="device"/><rect x="225" y="84" width="28" height="43" rx="4" class="screen"/><path d="M234 105l5 5 9-11" class="device-check"/></g>
+          <path class="art-base" d="M24 143h292"/><circle class="art-spark" cx="128" cy="25" r="3"/><circle class="art-spark" cx="211" cy="20" r="2"/>
+        </svg>
+      </div>
+      <div class="hero-copy"><span class="hero-kicker">لعبة تجمع أفكاركم</span><h2>هل تفكّرون بنفس الكلمة؟</h2><p class="muted">اربطوا جوالاتكم، واختبروا مدى توافق أفكاركم في جولة واحدة.</p></div>
       <div class="field"><label for="playerName">اسمك</label><input id="playerName" maxlength="18" placeholder="اكتب اسمك"></div>
       <button id="createBtn" class="primary">إنشاء غرفة</button>
       <div class="or">أو ادخل غرفة موجودة</div>
