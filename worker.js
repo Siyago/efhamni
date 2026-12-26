@@ -48,7 +48,10 @@ export class GameRoom {
    if(r.players.every(x=>x.ready)){this.clearTimer();r.phase="countdown";r.revealAt=Date.now()+3000;this.broadcast();this.setTimer(3000,()=>this.reveal())}
   }
   if(m.type==="next"&&id===r.hostId&&r.phase==="results"){
-   r.phase="lobby";r.deadline=0;r.revealAt=0;r.results=[];r.match=false;r.players.forEach(x=>{x.ready=false;x.word=""});
+   r.phase="playing";r.round++;r.results=[];r.match=false;r.revealAt=0;
+   r.players.forEach(x=>{x.ready=false;x.word=""});
+   r.deadline=Date.now()+r.duration*1000;
+   this.setTimer(r.duration*1000,()=>this.reveal());
   }
   await this.ctx.storage.put("room",r);
   this.broadcast();
