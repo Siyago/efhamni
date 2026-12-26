@@ -8,8 +8,8 @@ async function createRoom(){
  $("createBtn").disabled=true;err("homeError","");
  try{const r=await fetch("/api/rooms",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:playerName,maxPlayers:+$("maxPlayers").value||4,duration:+$("duration").value||60})});const d=await r.json();if(!r.ok)throw Error(d.error||"تعذر إنشاء الغرفة");roomCode=d.code;isHost=true;connect()}catch(e){err("homeError",e.message)}finally{$("createBtn").disabled=false}
 }
-function joinRoom(){
- playerName=cleanName($("playerName").value);roomCode=$("roomCode").value.trim().toUpperCase();if(!playerName)return err("homeError","اكتب اسمك أولاً.");if(!/^[A-Z0-9]{5}$/.test(roomCode))return err("homeError","تأكد من رمز الغرفة، يجب أن يتكون من 5 خانات.");isHost=false;connect()
+async function joinRoom(){
+ playerName=cleanName($("playerName").value);roomCode=$("roomCode").value.trim().toUpperCase();if(!playerName)return err("homeError","اكتب اسمك أولاً.");if(!/^[A-Z0-9]{5}$/.test(roomCode))return err("homeError","تأكد من رمز الغرفة، يجب أن يتكون من 5 خانات.");isHost=false;$("joinBtn").disabled=true;err("homeError","");try{const r=await fetch("/api/rooms/"+roomCode);const d=await r.json();if(!r.ok)throw Error(d.error||"الغرفة غير موجودة");if(d.phase!=="lobby")throw Error("بدأت الجولة بالفعل، اطلب من المضيف إنشاء جولة جديدة.");if(d.players>=d.maxPlayers)throw Error("الغرفة مكتملة.");connect()}catch(e){err("homeError",e.message)}finally{$("joinBtn").disabled=false}
 }
 function connect(){
  err("homeError","");const protocol=location.protocol==="https:"?"wss:":"ws:";socket=new WebSocket(protocol+"//"+location.host+"/room/"+roomCode+"?name="+encodeURIComponent(playerName)+"&host="+(isHost?"1":"0"));
