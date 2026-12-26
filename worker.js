@@ -42,13 +42,16 @@ export class GameRoom {
   if(m.type==="ready"&&r.phase==="playing"&&!p.ready){
    const word=String(m.word||"").trim().slice(0,30);if(!word){this.send(ws,{type:"error",message:"اكتب كلمة أولاً"});return}
    p.word=word;p.ready=true;
-   const readyPlayers=r.players.filter(x=>x.ready&&this.normalize(x.word));
-   const matchedNow=readyPlayers.some((x,i)=>readyPlayers.slice(i+1).some(y=>this.normalize(x.word)===this.normalize(y.word)));
-   if(matchedNow){this.clearTimer();await this.reveal();return}
    if(r.players.every(x=>x.ready)){this.clearTimer();r.phase="countdown";r.revealAt=Date.now()+3000;this.broadcast();this.setTimer(3000,()=>this.reveal())}
   }
   if(m.type==="next"&&id===r.hostId&&r.phase==="results"){
    r.phase="playing";r.round++;r.results=[];r.match=false;r.revealAt=0;
+   r.players.forEach(x=>{x.ready=false;x.word=""});
+   r.deadline=Date.now()+r.duration*1000;
+   this.setTimer(r.duration*1000,()=>this.reveal());
+  }
+  if(m.type==="restart"&&id===r.hostId&&r.phase==="results"){
+   this.clearTimer();r.phase="playing";r.round=1;r.results=[];r.match=false;r.revealAt=0;
    r.players.forEach(x=>{x.ready=false;x.word=""});
    r.deadline=Date.now()+r.duration*1000;
    this.setTimer(r.duration*1000,()=>this.reveal());
@@ -61,7 +64,7 @@ export class GameRoom {
   const r=this.room;if(!r||r.phase!=="playing"&&r.phase!=="countdown")return;
   this.clearTimer();r.phase="results";
   r.results=r.players.map(p=>({id:p.id,name:p.name,word:p.word,normalized:this.normalize(p.word)}));
-  r.match=r.results.some((a,i)=>!!a.normalized&&r.results.slice(i+1).some(b=>b.normalized===a.normalized));
+  r.match=r.results.length===r.players.length&&r.results.length>=2&&r.results.every(x=>!!x.normalized&&x.normalized===r.results[0].normalized);
   r.deadline=0;r.revealAt=0;await this.ctx.storage.put("room",r);this.broadcast();
  }
  setTimer(ms,fn){this.clearTimer();this.timer=setTimeout(fn,ms)}
