@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let socket=null,roomCode="",playerName="",isHost=false,playerId="",gameState=null,localDeadline=0,tick=null;
+let socket=null,roomCode="",playerName="",isHost=false,playerId="",gameState=null,localDeadline=0,tick=null,lastPhase="";
 const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden");
 const err=(id,msg)=>$(id).textContent=msg||"";
 function cleanName(v){return v.trim().slice(0,18)}
@@ -20,7 +20,7 @@ function connect(){
 }
 function send(type,data={}){if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type,...data}))}
 function render(){
- const s=gameState;if(!s)return;$("shownCode").textContent=roomCode;
+ const s=gameState;if(!s)return;if(s.phase==="playing"&&lastPhase!=="playing")$("wordInput").value="";lastPhase=s.phase;$("shownCode").textContent=roomCode;
  $("playerCount").textContent=s.players.length+"/"+s.maxPlayers;
  $("players").innerHTML=s.players.map(p=>'<li><span>'+escapeHtml(p.name)+(p.id===s.hostId?' 👑':'')+'</span><span class="player-status">'+(p.ready?'مستعد':'بانتظار')+'</span></li>').join("");
  isHost=playerId===s.hostId;if(isHost){show("hostSettings");$("maxPlayers").value=s.maxPlayers;$("duration").value=s.duration}else hide("hostSettings");
@@ -28,7 +28,7 @@ function render(){
  hide("lobby");show("game");$("roundLabel").textContent="الجولة "+s.round;
  if(s.phase==="playing"){show("wordArea");hide("waitingArea");hide("countdownArea");hide("resultsArea");$("phaseTitle").textContent="اكتب كلمتك";$("phaseHint").textContent="اختر كلمة في بالك، ولا تخلي أحد يشوفها!";$("wordInput").disabled=!!s.players.find(p=>p.id===playerId)?.ready;$("readyBtn").disabled=$("wordInput").disabled;$("readyBtn").textContent=$("wordInput").disabled?"أنت مستعد!":"مستعد!!";localDeadline=s.deadline||0;startTicker();return}
  if(s.phase==="countdown"){hide("wordArea");hide("waitingArea");hide("resultsArea");show("countdownArea");$("phaseTitle").textContent="استعدوا!";$("phaseHint").textContent="";$("countdownArea").textContent=Math.max(1,Math.ceil((s.revealAt-Date.now())/1000));return}
- if(s.phase==="results"){hide("wordArea");hide("waitingArea");hide("countdownArea");show("resultsArea");stopTicker();const mine=s.results.find(x=>x.id===playerId);const matched=s.results.some(x=>x.id!==playerId&&x.normalized===mine?.normalized&&x.normalized);$("resultMessage").textContent=s.match?"تطابقت الكلمات! 🎉":"ما تطابقت الكلمات هذه المرة";$("resultMessage").classList.toggle("loss",!s.match);$("resultsList").innerHTML=s.results.map(x=>'<li><span>'+escapeHtml(x.name)+'</span><strong>'+escapeHtml(x.word||"—")+'</strong></li>').join("");if(isHost){show("nextBtn");$("nextHint").textContent="ابدأ جولة جديدة عندما تكونون مستعدين."}else{$("nextHint").textContent="بانتظار المضيف لبدء الجولة التالية."}return}
+ if(s.phase==="results"){hide("wordArea");hide("waitingArea");hide("countdownArea");show("resultsArea");stopTicker();const mine=s.results.find(x=>x.id===playerId);const won=!!(s.match&&mine?.normalized&&s.results.some(x=>x.id!==playerId&&x.normalized===mine.normalized));$("resultMessage").textContent=won?"فزت! تطابقت كلمتك 🎉":s.match?"خسرت هذه الجولة":"ما تطابقت الكلمات هذه المرة";$("resultMessage").classList.toggle("loss",s.match&&!won);$("resultsList").innerHTML=s.results.map(x=>{const winner=!!(x.normalized&&s.results.some(y=>y.id!==x.id&&y.normalized===x.normalized));return '<li><span>'+escapeHtml(x.name)+(winner?" 🏆":"")+(x.id===playerId?" (أنت)":"")+'</span><strong>'+escapeHtml(x.word||"—")+'</strong></li>'}).join("");if(isHost){show("nextBtn");$("nextHint").textContent="ابدأ جولة جديدة عندما تكونون مستعدين."}else{$("nextHint").textContent="بانتظار المضيف لبدء الجولة التالية."}return}
 }
 function startTicker(){stopTicker();const update=()=>{if(!localDeadline)return;const left=Math.max(0,Math.ceil((localDeadline-Date.now())/1000));$("timer").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")};update();tick=setInterval(update,250)}
 function stopTicker(){if(tick)clearInterval(tick);tick=null}
