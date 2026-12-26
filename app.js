@@ -23,7 +23,7 @@ function render(){
  const s=gameState;if(!s)return;$("shownCode").textContent=roomCode;
  $("playerCount").textContent=s.players.length+"/"+s.maxPlayers;
  $("players").innerHTML=s.players.map(p=>'<li><span>'+escapeHtml(p.name)+(p.id===s.hostId?' 👑':'')+'</span><span class="player-status">'+(p.ready?'مستعد':'بانتظار')+'</span></li>').join("");
- if(isHost){show("hostSettings");$("maxPlayers").value=s.maxPlayers;$("duration").value=s.duration}else hide("hostSettings");
+ isHost=playerId===s.hostId;if(isHost){show("hostSettings");$("maxPlayers").value=s.maxPlayers;$("duration").value=s.duration}else hide("hostSettings");
  if(s.phase==="lobby"){show("lobby");hide("game");$("startBtn").classList.toggle("hidden",!isHost||s.players.length<2);$("startBtn").disabled=s.players.length<2;return}
  hide("lobby");show("game");$("roundLabel").textContent="الجولة "+s.round;
  if(s.phase==="playing"){show("wordArea");hide("waitingArea");hide("countdownArea");hide("resultsArea");$("phaseTitle").textContent="اكتب كلمتك";$("phaseHint").textContent="اختر كلمة في بالك، ولا تخلي أحد يشوفها!";$("wordInput").disabled=!!s.players.find(p=>p.id===playerId)?.ready;$("readyBtn").disabled=$("wordInput").disabled;$("readyBtn").textContent=$("wordInput").disabled?"أنت مستعد!":"مستعد!!";localDeadline=s.deadline||0;startTicker();return}
