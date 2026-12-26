@@ -46,6 +46,7 @@
 
     <section id="game" class="panel hidden">
       <div class="game-top"><span id="roundLabel" class="eyebrow">الجولة 1</span><span id="timer" class="timer">01:00</span></div>
+      <button id="gameLeaveBtn" class="text-button game-leave">مغادرة الغرفة</button>
       <div id="phaseTitle" class="phase-title">اكتب كلمتك</div>
       <p id="phaseHint" class="muted">اختر كلمة في بالك، ولا تخلي أحد يشوفها!</p>
       <div id="wordArea">
@@ -56,8 +57,9 @@
       <div id="countdownArea" class="hidden countdown">3</div>
       <div id="resultsArea" class="hidden">
         <div id="resultMessage" class="result-message"></div>
+        <p id="roundCount" class="round-count"></p>
         <ul id="resultsList" class="results"></ul>
-        <button id="nextBtn" class="primary hidden">جولة جديدة</button>
+        <button id="nextBtn" class="primary hidden">ابدأ الجولة التالية</button>
         <p id="nextHint" class="muted"></p>
       </div>
       <p id="gameError" class="error" role="alert"></p>
