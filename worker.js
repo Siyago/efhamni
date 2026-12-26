@@ -12,7 +12,7 @@ export class GameRoom {
   const name=(url.searchParams.get("name")||"لاعب").trim().slice(0,18);
   const wantsHost=url.searchParams.get("host")==="1";
   if(!name)return Response.json({error:"اكتب اسم اللاعب"},{status:400});
-  if(this.room.phase!=="lobby"&&this.room.phase!=="playing"&&this.room.phase!=="countdown")return Response.json({error:"انتهت هذه الغرفة"},{status:410});
+  if(this.room.phase!=="lobby")return Response.json({error:"لا يمكن دخول الغرفة بعد بدء الجولة"},{status:410});
   if(this.room.players.length>=this.room.maxPlayers)return Response.json({error:"الغرفة مكتملة"},{status:409});
   if(wantsHost&&this.room.hostId)return Response.json({error:"المضيف موجود بالفعل"},{status:409});
   const pair=new WebSocketPair(),client=pair[0],server=pair[1];server.accept();
@@ -47,7 +47,7 @@ export class GameRoom {
   }
   this.broadcast();
  }
- normalize(s){return String(s||"").normalize("NFC").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").trim().replace(/\s+/g," ")}
+ normalize(s){return String(s||"").replace(/أ/g,"ا").replace(/ة/g,"ه").trim().replace(/\s+/g," ")}
  reveal(){
   const r=this.room;if(!r||r.phase!=="playing"&&r.phase!=="countdown")return;
   this.clearTimer();r.phase="results";
