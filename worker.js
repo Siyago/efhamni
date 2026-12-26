@@ -3,7 +3,7 @@ export class GameRoom {
  async fetch(request){
   const url=new URL(request.url);
   if(url.pathname==="/init"&&request.method==="POST"){if(this.room)return Response.json({error:"الغرفة موجودة بالفعل"},{status:409});const b=await request.json();this.room={code:b.code,hostId:null,maxPlayers:b.maxPlayers,duration:b.duration,players:[],phase:"lobby",round:0,deadline:0,revealAt:0,results:[],match:false};return Response.json({ok:true})}
-  if(url.pathname==="/state")return Response.json(this.publicState());
+  if(url.pathname==="/state")return this.room?Response.json(this.publicState()):new Response("Empty",{status:404});
   if(url.pathname==="/ws"&&request.headers.get("Upgrade")==="websocket")return this.join(url);
   return new Response("Not found",{status:404});
  }
