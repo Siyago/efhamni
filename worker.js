@@ -68,7 +68,7 @@ export class GameRoom {
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
-  const roomLookup=url.pathname.match(/^\\/api\\/rooms\\/([A-Z0-9]{5})$/);
+  const roomLookup=url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{5})$/);
   if(roomLookup&&request.method==="GET"){const stub=env.ROOMS.get(env.ROOMS.idFromName(roomLookup[1]));const state=await stub.fetch("https://room/state");if(!state.ok)return Response.json({error:"الغرفة غير موجودة"},{status:404});const s=await state.json();return Response.json({code:s.code,players:s.players.length,maxPlayers:s.maxPlayers,phase:s.phase})}
   if(url.pathname==="/api/rooms"&&request.method==="POST"){
    let b;try{b=await request.json()}catch{return Response.json({error:"طلب غير صالح"},{status:400})}
